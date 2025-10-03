@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unit 2 Part 1 Vocab: The Power of Machines</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  header .name { font-size: 64px; font-weight: bold; }
+  header .phones { font-size: 44px; margin-top: 16px; }
+  h1 { font-size: 56px; margin: 15px 0; text-align: center; }
+  .instructions { background: white; color: darkgreen; font-weight: bold; padding: 20px 40px; border-radius: 8px; margin-bottom: 30px; text-align: center; font-size: 36px; }
+  .flashcards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    width: 100%;
+    max-width: 1000px;
+  }
+  .flashcard {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    padding: 50px;
+    font-size: 44px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease-in-out;
+  }
+  .flashcard.zoom { transform: scale(1.05); }
+  .arabic { font-size: 40px; margin-top: 20px; color: #b71c1c; }
+  .reset-btn { margin-top: 40px; padding: 24px 60px; font-size: 40px; background: #283593; color: white; border: none; border-radius: 12px; cursor: pointer; }
+  @media(max-width:600px){
+    .flashcard { font-size: 36px; padding: 40px; }
+    .arabic { font-size: 32px; }
+    .instructions { font-size: 28px; padding: 15px 25px; }
+    .reset-btn { font-size: 32px; padding: 20px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="name">Mr Hossam Nigm</div>
+  <div class="phones">📞 01002929929 / 01554373554</div>
+</header>
+
+<h1>Unit 2 Part 1 Vocab: The Power of Machines</h1>
+<div class="instructions">Click the word to check the meaning</div>
+
+<div class="flashcards-container" id="flashcardsContainer"></div>
+
+<button class="reset-btn" id="resetBtn">Reset Flashcards</button>
+
+<script>
+// All 70 words
+const words = [
+  {en:"Adopt", ar:"يتبني"}, {en:"Artefact/ artifact", ar:"قطعة أثرية ، تحفة"}, {en:"Automation", ar:"التشغيل الآلي"},
+  {en:"Cable", ar:"كابل التوصيل"}, {en:"Charge", ar:"يشحن (بالكهرباء)، يتهم، يتقدم، يسرع"}, {en:"Device", ar:"جهاز"},
+  {en:"Drive", ar:"يعزز، يقود"}, {en:"Driver", ar:"ملف التعريف (في الكمبيوتر)"}, {en:"Dynasty", ar:"سلالة حاكمة، أسرة حاكمة"},
+  {en:"Enhance", ar:"يحسن، يعزز، يقوي"}, {en:"Gin", ar:"آلة حلج القطن"}, {en:"Groundwork", ar:"أرضية، أساس"},
+  {en:"Infrastructure", ar:"البنية التحتية، البنية الأساسية"}, {en:"Initiative", ar:"مبادرة"}, {en:"Lever", ar:"رافعة ، ذراع"},
+  {en:"Offline", ar:"غير متصل بالنت"}, {en:"Online", ar:"متصل بالنت"}, {en:"Partnership", ar:"شراكة"},
+  {en:"Productivity", ar:"الإنتاجية"}, {en:"Revolutionize", ar:"يحدث ثورة، يحدث تغيير جذري"}, {en:"Right-click", ar:"ينقر بالزر الأيمن للفأرة"},
+  {en:"Sophisticated", ar:"متطور، معقد، دقيق الصنع"}, {en:"Technician", ar:"فني"}, {en:"Troubleshoot", ar:"يكشف الأخطاء ، يحل المشكلات، يعالج الأعطال"},
+  {en:"Urgency", ar:"ضرورة ملحة"}, {en:"Version", ar:"نسخة، إصدار"}, {en:"Generation", ar:"جيل"},
+  {en:"Blend", ar:"يخلط"}, {en:"Accurate", ar:"دقيق"}, {en:"Advanced", ar:"متقدم، متطور"},
+  {en:"Agriculture", ar:"زراعة"}, {en:"Archaeologist", ar:"عالم آثار"}, {en:"Argue", ar:"يجادل"},
+  {en:"Artificial intelligence [AI]", ar:"الذكاء الاصطناعي"}, {en:"Assemble", ar:"يجمع، يركب"}, {en:"Computerize", ar:"يحوسب، يميكن"},
+  {en:"Connected", ar:"متصل، مرتبط"}, {en:"Craft", ar:"حرفة يدوية، مهنة، مركبة جوية"}, {en:"Creativity", ar:"ابتكار، ابداع"},
+  {en:"Customer", ar:"زبون"}, {en:"Detect", ar:"يرصد، يكتشف، يلاحظ"}, {en:"Digital", ar:"رقمي"},
+  {en:"Disappear", ar:"يختفي"}, {en:"Engineering", ar:"الهندسة"}, {en:"Era", ar:"عصر، حقبة"},
+  {en:"Fascinating", ar:"خلاب ، رائع"}, {en:"Fibers", ar:"ألياف"}, {en:"Harm", ar:"ضرر، يضر"},
+  {en:"Historian", ar:"مؤرخ"}, {en:"Foundation", ar:"أساس"}, {en:"Import", ar:"يستورد"},
+  {en:"Industrial", ar:"صناعي"}, {en:"Innovation", ar:"ابتكار، ابداع"}, {en:"Irrigation", ar:"ري"},
+  {en:"Instruct", ar:"يعطي تعليمات"}, {en:"Issue", ar:"مشكلة، قضية"}, {en:"Labour, Labor", ar:"عمل"},
+  {en:"Listed", ar:"مدرج بالقائمة"}, {en:"Loose", ar:"واسع، غير مثبت جيدا"}, {en:"Machinery", ar:"آلات"},
+  {en:"Maintenance", ar:"صيانة، حفاظ"}, {en:"Master", ar:"سيد، أستاذ"}, {en:"Marvels", ar:"عجائب"},
+  {en:"Mechanics", ar:"علم الميكانيكا، طريقة عمل"}, {en:"Mention", ar:"يذكر ، يقول"}, {en:"Mix", ar:"يخلط، يمزج"},
+  {en:"Monumental", ar:"ضخم، أثري"}, {en:"Nation", ar:"أمة، دولة"}, {en:"Note", ar:"يلاحظ، ملاحظة"},
+  {en:"Operate", ar:"يشغل (جهاز)"}, {en:"Pivotal", ar:"محوري، رئيسي"}, {en:"Power", ar:"قوة، سلطة، نفوذ"},
+  {en:"Presentation", ar:"عرض تقديمي"}, {en:"Preserve", ar:"يحافظ علي"}, {en:"Prevent", ar:"يمنع"},
+  {en:"Private sector", ar:"القطاع الخاص"}, {en:"Process", ar:"عملية، يعالج"}, {en:"Properly", ar:"بشكل مناسب"},
+  {en:"Ramp", ar:"منحدر"}, {en:"Rapid", ar:"سريع"}, {en:"Recommend", ar:"يرشح، يزكي"}
+];
+
+// Container
+const container = document.getElementById('flashcardsContainer');
+
+// Generate flashcards
+words.forEach((word, index) => {
+  const card = document.createElement('div');
+  card.className = 'flashcard';
+  card.innerHTML = word.en;
+  card.addEventListener('click', () => {
+    if(!card.classList.contains('shown')){
+      card.innerHTML = `${word.en}<div class="arabic">${word.ar}</div>`;
+      card.classList.add('shown','zoom');
+      // pronunciation
+      const utterance = new SpeechSynthesisUtterance(word.en.replace(/\(.*?\)/g, "").trim());
+      utterance.lang = 'en-US';
+      speechSynthesis.speak(utterance);
+      setTimeout(()=>card.classList.remove('zoom'),300);
+    }
+  });
+  container.appendChild(card);
+});
+
+// Reset button
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.querySelectorAll('.flashcard').forEach((card,i)=>{
+    card.innerHTML = words[i].en;
+    card.classList.remove('shown');
+  });
+});
+</script>
+</body>
+</html>
